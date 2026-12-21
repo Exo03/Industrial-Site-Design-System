@@ -13,7 +13,6 @@ router = APIRouter()
 
 
 def _attach_role(project: Project, role: str) -> Project:
-    """Возвращает проект с заполненным my_role (owner -> admin)."""
     project.my_role = "admin" if role == "owner" else role
     return project
 
@@ -42,7 +41,6 @@ async def get_user_projects(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Проекты, где пользователь владелец ИЛИ участник
     result = await db.execute(
         select(Project).where(
             or_(
@@ -55,14 +53,12 @@ async def get_user_projects(
     )
     projects = result.scalars().all()
 
-    # Подтянем роли: сначала помечаем все свои как owner
     owned_ids = {p.id for p in projects if p.owner_id == current_user.id}
     if owned_ids:
         owned = {p.id: p for p in projects if p.id in owned_ids}
         for p in owned.values():
             p.my_role = "admin"
 
-    # Потом роли участника для остальных
     member_ids = [p.id for p in projects if p.id not in owned_ids]
     if member_ids:
         result = await db.execute(
@@ -95,7 +91,7 @@ async def get_project(
 async def rename_project(
     project_id: int,
     new_data: ProjectRename,
-    role: str = Depends(require_project_role("owner")),  # только владелец
+    role: str = Depends(require_project_role("owner")),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Project).where(Project.id == project_id))
@@ -132,7 +128,6 @@ async def delete_project(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Удалять проект может только владелец
     result = await db.execute(
         select(Project).where(Project.id == project_id, Project.owner_id == current_user.id)
     )
@@ -143,7 +138,6 @@ async def delete_project(
     await db.commit()
 
 
-# ===== Участники =====
 
 @router.get("/project/{project_id}/members", response_model=list[MemberResponse])
 async def list_members(
@@ -157,7 +151,6 @@ async def list_members(
         raise HTTPException(status_code=404, detail="Project not found")
 
     items = []
-    # Владелец — всегда admin
     owner_user = project.user if project.user else (
         (await db.execute(select(User).where(User.id == project.owner_id))).scalar_one()
     )
@@ -183,7 +176,7 @@ async def list_members(
 async def add_member(
     project_id: int,
     body: AddMemberRequest,
-    role: str = Depends(require_project_role("owner")),  # только владелец
+    role: str = Depends(require_project_role("owner")),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Project).where(Project.id == project_id))

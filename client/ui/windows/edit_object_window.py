@@ -7,10 +7,8 @@ from UI_Files.EditObjectWindow import Ui_Object_edit
 from ...core.theme_manager import theme_manager
 
 class EditObjectWindow(ThemedDialog):
-    # ⭐ Обновленная сигнатура (добавлены initial_zone и is_creation)
     def __init__(self, parent=None, initial_text="", initial_length=120,
                  initial_width=80, initial_color="#96C8FF", initial_zone=0.0, initial_height=0.0, is_creation=False):
-        # ОЧЕНЬ ВАЖНО: передаем в базовый класс только parent
         super().__init__(parent)
         self.ui = Ui_Object_edit()
         self.ui.setupUi(self)
@@ -19,14 +17,13 @@ class EditObjectWindow(ThemedDialog):
         self._initial_length = initial_length
         self._initial_width = initial_width
         self._initial_color = initial_color
-        self._initial_zone = initial_zone # ⭐ Сохраняем начальную зону
+        self._initial_zone = initial_zone
         self._initial_height = initial_height
 
         self.ui.textLineEdit.setText(initial_text)
         self.ui.lengthLineEdit.setText(str(initial_length))
         self.ui.widthLineEdit.setText(str(initial_width))
-        self.ui.zoneLineEdit.setText(str(initial_zone)) # ⭐ Заполняем поле
-        # ⭐ Программно добавляем поле высоты
+        self.ui.zoneLineEdit.setText(str(initial_zone))
         from PySide6.QtWidgets import QLabel, QLineEdit
         self.heightLabel = QLabel("Высота (м):")
         self.heightLineEdit = QLineEdit(str(initial_height))
@@ -50,17 +47,15 @@ class EditObjectWindow(ThemedDialog):
 
         self.ui.colorChooseButton.clicked.connect(self.open_color_dialog)
 
-        # Настройка валидатора для чисел
         double_validator = QDoubleValidator(0.0, 9999.99, 2)
         double_validator.setNotation(QDoubleValidator.StandardNotation)
         double_validator.setLocale(QLocale(QLocale.English))
 
         self.ui.lengthLineEdit.setValidator(double_validator)
         self.ui.widthLineEdit.setValidator(double_validator)
-        self.ui.zoneLineEdit.setValidator(double_validator) # ⭐ Валидатор для зоны
+        self.ui.zoneLineEdit.setValidator(double_validator)
         self.heightLineEdit.setValidator(double_validator)
 
-        # ⭐ Если мы РЕДАКТИРУЕМ старый объект на сцене, блокируем поле зоны
         if not is_creation:
             self.ui.zoneLineEdit.setReadOnly(True)
             self.heightLineEdit.setReadOnly(True)
@@ -129,7 +124,6 @@ class EditObjectWindow(ThemedDialog):
         except ValueError:
             pass
 
-        # ⭐ Добавляем считывание зоны обслуживания (с защитой от запятых)
         try:
             zone_text = self.ui.zoneLineEdit.text().strip().replace(',', '.')
             if zone_text:
@@ -139,7 +133,6 @@ class EditObjectWindow(ThemedDialog):
         except ValueError:
             pass
 
-        # ⭐ Считываем высоту
         try:
             height_text = self.heightLineEdit.text().strip().replace(',', '.')
             if height_text:

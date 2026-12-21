@@ -12,7 +12,6 @@ router = APIRouter()
 async def get_user(current_user: User = Depends(get_current_user)):
     return current_user
 
-# Следует реализовать soft delete для финальной версии
 @router.delete("/delete_user", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
     request: UserRequestDelete,

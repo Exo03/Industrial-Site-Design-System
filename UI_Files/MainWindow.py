@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'MainWindow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -152,8 +144,8 @@ class Ui_MainWindow(object):
         self.deleteTemplateButton = QPushButton(self.equipmentContainer)
         self.deleteTemplateButton.setObjectName(u"deleteTemplateButton")
         self.deleteTemplateButton.setToolTip("Удалить объект из списка")
-        self.deleteTemplateButton.setFixedSize(32, 32)  # Делаем её аккуратной и квадратной
-        self.deleteTemplateButton.setStyleSheet("border: none; border-radius: 4px;")  # Убираем лишние рамки
+        self.deleteTemplateButton.setFixedSize(32, 32)
+        self.deleteTemplateButton.setStyleSheet("border: none; border-radius: 4px;")
 
         self.equipmentContainer.setFixedHeight(32)
 
@@ -164,7 +156,6 @@ class Ui_MainWindow(object):
         self.retranslateUi(MainWindow)
 
         QMetaObject.connectSlotsByName(MainWindow)
-    # setupUi
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
@@ -180,17 +171,11 @@ class Ui_MainWindow(object):
         self.action_12.setText(QCoreApplication.translate("MainWindow", u"\u0421\u0438\u0441\u0442\u0435\u043c\u043d\u0430\u044f \u0442\u0435\u043c\u0430", None))
         self.action_13.setText(QCoreApplication.translate("MainWindow", u"\u0422\u0435\u0445. \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430", None))
         self.actionAddObject.setText(QCoreApplication.translate("MainWindow", u"\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u043e\u0431\u044a\u0435\u043a\u0442", None))
-#if QT_CONFIG(shortcut)
         self.actionAddObject.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+N", None))
-#endif // QT_CONFIG(shortcut)
         self.actionEditObject.setText(QCoreApplication.translate("MainWindow", u"\u0420\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043e\u0431\u044a\u0435\u043a\u0442", None))
-#if QT_CONFIG(shortcut)
         self.actionEditObject.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+E", None))
-#endif // QT_CONFIG(shortcut)
         self.actionDeleteObject.setText(QCoreApplication.translate("MainWindow", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u043e\u0431\u044a\u0435\u043a\u0442", None))
-#if QT_CONFIG(shortcut)
         self.actionDeleteObject.setShortcut(QCoreApplication.translate("MainWindow", u"Del", None))
-#endif // QT_CONFIG(shortcut)
         self.actionSetArea.setText(QCoreApplication.translate("MainWindow", u"actionSetArea", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
         self.menu.setTitle(QCoreApplication.translate("MainWindow", u"\u0424\u0430\u0439\u043b", None))
@@ -198,5 +183,4 @@ class Ui_MainWindow(object):
         self.menu_3.setTitle(QCoreApplication.translate("MainWindow", u"\u0412\u0438\u0434", None))
         self.menu_4.setTitle(QCoreApplication.translate("MainWindow", u"\u041f\u043e\u043c\u043e\u0449\u044c", None))
         self.toolBar.setWindowTitle(QCoreApplication.translate("MainWindow", u"toolBar", None))
-    # retranslateUi
 

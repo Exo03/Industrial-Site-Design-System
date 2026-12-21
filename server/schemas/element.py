@@ -10,7 +10,6 @@ class ElementCreate(BaseModel):
     y: float
     title: str
     color: str
-    # Габариты в метрах. Если не переданы — берутся из типа оборудования (снимок).
     length: Optional[float] = Field(default=None, gt=0, le=9999.99)
     width: Optional[float] = Field(default=None, gt=0, le=9999.99)
     height: Optional[float] = Field(default=None, ge=0, le=9999.99)
@@ -40,7 +39,6 @@ class ElementMove(BaseModel):
 
 
 class ElementResize(BaseModel):
-    """Частичное изменение габаритов: передаются только меняемые поля."""
     id: int
     length: Optional[float] = Field(default=None, gt=0, le=9999.99)
     width: Optional[float] = Field(default=None, gt=0, le=9999.99)

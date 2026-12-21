@@ -1,40 +1,32 @@
-# -*- coding: utf-8 -*-
 from dataclasses import dataclass
 from typing import Dict
 
 
 @dataclass
 class ColorPalette:
-    """Material Design цветовая палитра"""
 
-    # Фоны
-    background_primary: str  # Основной фон окна
-    background_secondary: str  # Фон карточек/панелей
-    background_tertiary: str  # Фон ввода/hover
-    surface: str  # Поверхности (кнопки, поля)
+    background_primary: str
+    background_secondary: str
+    background_tertiary: str
+    surface: str
 
-    # Акценты
     accent: str
     accent_hover: str
     accent_pressed: str
     accent_secondary: str
 
-    # Текст
     text_primary: str
     text_secondary: str
     text_disabled: str
     text_on_accent: str
 
-    # Границы и разделители
     border: str
     divider: str
 
-    # Состояния
     error: str
     success: str
     warning: str
 
-    # Специфичные
     shadow: str
     overlay: str
 

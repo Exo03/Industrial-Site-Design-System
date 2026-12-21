@@ -11,14 +11,11 @@ class WorkspaceArea(QGraphicsObject):
         super().__init__()
         self._pixels_per_meter = pixels_per_meter
 
-        # Формируем полигон площадки
         self._polygon_px = QPolygonF()
         if polygon_m:
-            # Если передан список координат [(x, y), ...]
             for pt in polygon_m:
                 self._polygon_px.append(QPointF(pt[0] * pixels_per_meter, pt[1] * pixels_per_meter))
         elif width_m is not None and height_m is not None:
-            # Обратная совместимость для прямоугольных площадок
             self._width_m = width_m
             self._height_m = height_m
             w_px = width_m * pixels_per_meter
@@ -32,11 +29,9 @@ class WorkspaceArea(QGraphicsObject):
         self.setFlag(QGraphicsItem.ItemIsFocusable, False)
 
     def boundingRect(self):
-        # Возвращаем описывающий прямоугольник полигона
         return self._polygon_px.boundingRect()
 
     def shape(self):
-        # Точный контур площадки (нужен для точных коллизий)
         path = QPainterPath()
         path.addPolygon(self._polygon_px)
         return path
@@ -51,5 +46,4 @@ class WorkspaceArea(QGraphicsObject):
         pen.setWidth(3)
         painter.setPen(pen)
         painter.setBrush(Qt.NoBrush)
-        # Рисуем полигон вместо прямоугольника
         painter.drawPolygon(self._polygon_px)

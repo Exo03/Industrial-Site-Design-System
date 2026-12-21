@@ -1,4 +1,3 @@
-"""Диалог управления участниками проекта (только для admin/owner)."""
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QComboBox, QMessageBox,
@@ -32,7 +31,6 @@ class MembersDialog(ThemedDialog):
     def _setup_ui(self):
         layout = QVBoxLayout(self)
 
-        # Форма добавления участника
         add_layout = QHBoxLayout()
         self.username_input = QLineEdit()
         self.username_input.setPlaceholderText("Имя пользователя")
@@ -47,7 +45,6 @@ class MembersDialog(ThemedDialog):
         add_layout.addWidget(self.add_btn)
         layout.addLayout(add_layout)
 
-        # Таблица участников
         self.table = QTableWidget()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Пользователь", "Email", "Роль", "Действия"])
@@ -57,7 +54,6 @@ class MembersDialog(ThemedDialog):
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         layout.addWidget(self.table)
 
-        # Кнопка закрытия
         close_btn = QPushButton("Закрыть")
         close_btn.clicked.connect(self.accept)
         layout.addWidget(close_btn, alignment=Qt.AlignRight)

@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'CreateProjectWindow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -94,7 +86,6 @@ class Ui_CreateProject(object):
         self.retranslateUi(CreateProject)
 
         QMetaObject.connectSlotsByName(CreateProject)
-    # setupUi
 
     def retranslateUi(self, CreateProject):
         CreateProject.setWindowTitle(QCoreApplication.translate("CreateProject", u"Create", None))
@@ -104,5 +95,4 @@ class Ui_CreateProject(object):
         self.label_3.setText(QCoreApplication.translate("CreateProject", u"\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u0430", None))
         self.pushButton.setText(QCoreApplication.translate("CreateProject", u"OK", None))
         self.pushButton_2.setText(QCoreApplication.translate("CreateProject", u"\u041e\u0442\u043c\u0435\u043d\u0430", None))
-    # retranslateUi
 

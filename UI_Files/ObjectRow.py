@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'ObjectRow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -67,12 +59,10 @@ class Ui_ObjectRow(object):
         self.retranslateUi(ObjectRow)
 
         QMetaObject.connectSlotsByName(ObjectRow)
-    # setupUi
 
     def retranslateUi(self, ObjectRow):
         ObjectRow.setWindowTitle(QCoreApplication.translate("ObjectRow", u"objectRow", None))
         self.objectNameLabel.setText(QCoreApplication.translate("ObjectRow", u"<html><head/><body><p><span style=\" font-size:14pt; font-weight:400;\">\u041e\u0431\u044a\u0435\u043a\u0442 1</span></p></body></html>", None))
         self.editButton.setText("")
         self.deleteButton.setText("")
-    # retranslateUi
 

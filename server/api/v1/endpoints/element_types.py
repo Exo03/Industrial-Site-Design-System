@@ -22,10 +22,7 @@ async def get_element_type(
     if not element:
         raise HTTPException(status_code=404, detail="Элемент не найден")
 
-    # Проверка доступа к проекту (любая роль — чтение разрешено всем участникам)
     _ = require_project_role("owner", "admin", "engineer", "viewer")
-    # Фактически запускаем зависимость через Depends не получится внутри функции,
-    # поэтому повторяем логику проверки доступа:
     from server.db.models.project import Project
     from server.db.models.project_member import ProjectMember
     result = await db.execute(select(Project).where(Project.id == element.project_id))

@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'RegisterWindow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -108,7 +100,6 @@ class Ui_RegisterWindow(object):
         self.retranslateUi(RegisterWindow)
 
         QMetaObject.connectSlotsByName(RegisterWindow)
-    # setupUi
 
     def retranslateUi(self, RegisterWindow):
         RegisterWindow.setWindowTitle(QCoreApplication.translate("RegisterWindow", u"Register", None))
@@ -118,5 +109,4 @@ class Ui_RegisterWindow(object):
         self.passwordLabel.setText(QCoreApplication.translate("RegisterWindow", u"\u041f\u0430\u0440\u043e\u043b\u044c", None))
         self.pushButton.setText(QCoreApplication.translate("RegisterWindow", u"\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u0442\u044c\u0441\u044f", None))
         self.ifExist.setText(QCoreApplication.translate("RegisterWindow", u"<html><head/><body><p align=\"center\"><a href=\"#\">\u0423\u0436\u0435 \u0435\u0441\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442?</a></p></body></html>", None))
-    # retranslateUi
 

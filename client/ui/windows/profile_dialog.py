@@ -17,7 +17,6 @@ class ProfileDialog(ThemedDialog):
         self.ui.setupUi(self)
 
         self.ui.ProfIcon.setAlignment(Qt.AlignCenter)
-        # Загружаем актуальные данные
         self._load_user_data()
 
         self.ui.logoutButton.clicked.connect(self._logout)
@@ -60,12 +59,10 @@ class ProfileDialog(ThemedDialog):
         worker.signals.error.connect(self._on_user_error)
 
     def _on_user_loaded(self, user_data: dict):
-        """Обновляет UI при получении данных"""
         self.ui.login_label.setText(user_data.get("username", session.username))
         self.ui.emailLabel.setText(user_data.get("email", session.email))
 
     def _on_user_error(self, error: Exception):
-        """При ошибке показываем сохраненные данные"""
         self.ui.login_label.setText(session.username)
         self.ui.emailLabel.setText(session.email)
 
@@ -77,7 +74,6 @@ class ProfileDialog(ThemedDialog):
         from PySide6.QtWidgets import QMessageBox, QInputDialog
         from client.api.users import delete_user
 
-        # Подтверждение
         reply = QMessageBox.question(
             self, "Подтверждение",
             "Вы уверены, что хотите удалить аккаунт?\nЭто действие необратимо!",
@@ -87,7 +83,6 @@ class ProfileDialog(ThemedDialog):
         if reply != QMessageBox.Yes:
             return
 
-        # Запрос пароля
         password, ok = QInputDialog.getText(
             self, "Подтверждение пароля",
             "Введите пароль для удаления аккаунта:",

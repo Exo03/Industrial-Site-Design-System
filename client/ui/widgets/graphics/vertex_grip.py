@@ -15,8 +15,6 @@ class VertexGrip(QGraphicsObject):
 
         self.setPos(pos)
 
-        # ❌ УБИРАЕМ флаг ItemIsMovable, так как он вызывает движение родителя
-        # self.setFlag(QGraphicsItem.ItemIsMovable, True)
 
         self.setFlag(QGraphicsItem.ItemIsSelectable, False)
         self.setCursor(Qt.SizeAllCursor)
@@ -32,29 +30,21 @@ class VertexGrip(QGraphicsObject):
         painter.setPen(QPen(QColor("#BB86FC"), 2))
         painter.drawRect(self.boundingRect())
 
-    # ⭐ НОВОЕ: РУЧНАЯ ОБРАБОТКА ПЕРЕТАСКИВАНИЯ (Drag & Drop) ⭐
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
-            # ОЧЕНЬ ВАЖНО: Принимаем событие!
-            # Это блокирует передачу клика родительскому полигону
             event.accept()
 
     def mouseMoveEvent(self, event):
-        # event.pos() - это координаты мыши внутри узла.
-        # Переводим их в локальные координаты родительского полигона
         parent_pos = self.mapToParent(event.pos())
 
-        # Вычисляем прилипание к сетке (Снаппинг)
         grid_px = self._grid_size_m * self._pixels_per_meter
         snapped_x = round(parent_pos.x() / grid_px) * grid_px
         snapped_y = round(parent_pos.y() / grid_px) * grid_px
         new_pos = QPointF(snapped_x, snapped_y)
 
-        # Перемещаем сам узел
         self.setPos(new_pos)
 
-        # Сигнализируем полигону, что вершина изменилась, чтобы он перерисовался
         self.vertexMoved.emit(self._index, new_pos)
         event.accept()
 

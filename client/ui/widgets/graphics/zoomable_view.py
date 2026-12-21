@@ -2,11 +2,10 @@ from PySide6.QtWidgets import QGraphicsView, QGraphicsPathItem
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPainter, QWheelEvent, QPainterPath, QPen, QColor
 
-from client.ui.widgets.graphics.snappable_object import PIXELS_PER_METER  # Убедись, что путь импорта верный
+from client.ui.widgets.graphics.snappable_object import PIXELS_PER_METER
 
 
 class ZoomableGraphicsView(QGraphicsView):
-    # Сигнал, который отправляет массив точек [(x, y), ...] в метрах при завершении рисования
     polygonDrawn = Signal(list)
 
     def __init__(self, scene, parent=None):
@@ -21,20 +20,17 @@ class ZoomableGraphicsView(QGraphicsView):
         self._panning = False
         self._last_pan_pos = None
 
-        # --- Переменные для режима рисования ---
         self._is_drawing = False
-        self._draw_points = []  # Список QPointF в координатах сцены
+        self._draw_points = []
 
-        # Элемент для отображения временной линии при рисовании
         self._preview_path_item = QGraphicsPathItem()
-        pen = QPen(QColor(187, 134, 252))  # Фиолетовый (можно заменить на цвет вашей темы)
+        pen = QPen(QColor(187, 134, 252))
         pen.setWidth(2)
         pen.setStyle(Qt.DashLine)
         self._preview_path_item.setPen(pen)
-        self._preview_path_item.setZValue(9999)  # Рисуем поверх всего
+        self._preview_path_item.setZValue(9999)
 
     def start_drawing(self):
-        """Включает режим рисования полигона"""
         self._is_drawing = True
         self._draw_points = []
         self._preview_path_item.setPath(QPainterPath())
@@ -42,10 +38,9 @@ class ZoomableGraphicsView(QGraphicsView):
         if self._preview_path_item not in self.scene().items():
             self.scene().addItem(self._preview_path_item)
 
-        self.setCursor(Qt.CrossCursor)  # Меняем курсор на прицел
+        self.setCursor(Qt.CrossCursor)
 
     def stop_drawing(self):
-        """Выключает режим рисования"""
         self._is_drawing = False
         if self._preview_path_item in self.scene().items():
             self.scene().removeItem(self._preview_path_item)
@@ -54,7 +49,6 @@ class ZoomableGraphicsView(QGraphicsView):
     def mousePressEvent(self, event):
         if self._is_drawing:
             if event.button() == Qt.LeftButton:
-                # Добавляем точку (привязка к сетке 0.5м для точности)
                 scene_pos = self.mapToScene(event.pos())
                 grid_px = 0.5 * PIXELS_PER_METER
                 snapped_x = round(scene_pos.x() / grid_px) * grid_px
@@ -66,12 +60,10 @@ class ZoomableGraphicsView(QGraphicsView):
                 event.accept()
 
             elif event.button() == Qt.RightButton:
-                # Правый клик - завершить фигуру
                 self._finish_drawing()
                 event.accept()
-            return  # Прерываем стандартную обработку
+            return
 
-        # Стандартная логика панорамирования (правая кнопка мыши)
         if event.button() == Qt.MouseButton.RightButton:
             self._panning = True
             self._last_pan_pos = event.position()
@@ -82,7 +74,6 @@ class ZoomableGraphicsView(QGraphicsView):
 
     def mouseMoveEvent(self, event):
         if self._is_drawing and self._draw_points:
-            # Обновляем линию предпросмотра до текущей позиции мыши
             scene_pos = self.mapToScene(event.pos())
             self._update_preview(scene_pos)
             event.accept()
@@ -103,7 +94,6 @@ class ZoomableGraphicsView(QGraphicsView):
 
     def mouseDoubleClickEvent(self, event):
         if self._is_drawing and event.button() == Qt.LeftButton:
-            # Двойной левый клик - также завершает фигуру
             self._finish_drawing()
             event.accept()
             return
@@ -120,9 +110,7 @@ class ZoomableGraphicsView(QGraphicsView):
         self._preview_path_item.setPath(path)
 
     def _finish_drawing(self):
-        # Если точек меньше 3, это не полигон
         if len(self._draw_points) >= 3:
-            # Переводим из пикселей в метры
             polygon_m = [(pt.x() / PIXELS_PER_METER, pt.y() / PIXELS_PER_METER)
                          for pt in self._draw_points]
             self.polygonDrawn.emit(polygon_m)
@@ -130,7 +118,6 @@ class ZoomableGraphicsView(QGraphicsView):
         self.stop_drawing()
 
     def wheelEvent(self, event: QWheelEvent):
-        # Оставил твой оригинальный код масштабирования
         if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             delta = event.angleDelta().y()
             if delta != 0:

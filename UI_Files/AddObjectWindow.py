@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'AddObjectWindow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -80,7 +72,6 @@ class Ui_AddObject(object):
         self.retranslateUi(AddObject)
 
         QMetaObject.connectSlotsByName(AddObject)
-    # setupUi
 
     def retranslateUi(self, AddObject):
         AddObject.setWindowTitle(QCoreApplication.translate("AddObject", u"Add Objects", None))
@@ -88,5 +79,4 @@ class Ui_AddObject(object):
         self.titleLabel.setText(QCoreApplication.translate("AddObject", u"\u0414\u043e\u0431\u0430\u0432\u044c\u0442\u0435 \u043e\u0431\u044a\u0435\u043a\u0442\u044b", None))
         self.addButton.setText("")
         self.addAllButton.setText(QCoreApplication.translate("AddObject", u"\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c", None))
-    # retranslateUi
 

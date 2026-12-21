@@ -97,5 +97,4 @@ class ThemeManager(QObject):
 
 
 
-# Глобальный экземпляр
 theme_manager = ThemeManager()

@@ -12,9 +12,8 @@ from ...utils.paths import get_resource_path
 
 
 class ProjectMenuDialog(ThemedDialog):
-    """Меню выбора проекта после авторизации"""
 
-    project_selected = Signal(dict)  # Передаем данные проекта
+    project_selected = Signal(dict)
     project_created = Signal()
 
     def __init__(self, parent=None):
@@ -40,13 +39,10 @@ class ProjectMenuDialog(ThemedDialog):
 
 
     def _setup_ui(self):
-        """Добавляем область для списка проектов"""
-        # Создаем контейнер для списка проектов
         self.projects_container = QWidget()
         self.projects_layout = QVBoxLayout(self.projects_container)
         self.projects_layout.setSpacing(8)
 
-        # Добавляем в существующий layout
         self.ui.verticalLayout.insertWidget(1, self.projects_container)
 
     def _connect_signals(self):
@@ -54,7 +50,6 @@ class ProjectMenuDialog(ThemedDialog):
         self.ui.pushButton_2.clicked.connect(self._open_selected_project)
 
     def _load_projects(self):
-        """Загружает список проектов с сервера"""
         if not session.token:
             return
 
@@ -63,10 +58,8 @@ class ProjectMenuDialog(ThemedDialog):
         worker.signals.error.connect(self._on_projects_error)
 
     def _on_projects_loaded(self, projects: list):
-        """Отображает загруженные проекты"""
         self._projects = projects
 
-        # Очищаем старые кнопки
         while self.projects_layout.count():
             item = self.projects_layout.takeAt(0)
             if item.widget():
@@ -79,7 +72,6 @@ class ProjectMenuDialog(ThemedDialog):
             self.projects_layout.addWidget(label)
             return
 
-        # Создаем кнопки для каждого проекта
         for project in projects:
             role = project.get('my_role', 'viewer')
             role_badge = {'admin': '👑 Админ', 'engineer': '🔧 Инженер', 'viewer': '👁 Наблюдатель'}.get(role, role)
@@ -107,7 +99,6 @@ class ProjectMenuDialog(ThemedDialog):
         QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить проекты:\n{error}")
 
     def _on_project_selected(self):
-        """Сохраняет выбранный проект"""
         sender = self.sender()
         self._selected_project_id = sender.property("project_id")
         self._selected_project_data = sender.property("project_data")
@@ -116,16 +107,13 @@ class ProjectMenuDialog(ThemedDialog):
         dialog = CreateProjectDialog(self)
         if dialog.exec() == CreateProjectDialog.Accepted:
             self.project_created.emit()
-            # Перезагружаем список
             self._load_projects()
 
     def _open_selected_project(self):
-        """Открывает выбранный проект"""
         if not hasattr(self, '_selected_project_id') or self._selected_project_id is None:
             QMessageBox.warning(self, "Внимание", "Выберите проект из списка")
             return
 
-        # Загружаем полные данные проекта
         worker = AsyncWorker.run_async(
             get_project(self._selected_project_id, session.token)
         )

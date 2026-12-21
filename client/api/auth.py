@@ -15,7 +15,7 @@ async def register(email: str, username: str, password: str) -> dict:
             response.raise_for_status()
             return response.json()
 
-    except httpx.HTTPStatusError as e:#добавлено с помощью нейросети
+    except httpx.HTTPStatusError as e:
         status_code = e.response.status_code
         try:
             error_detail = e.response.json().get("detail", "")

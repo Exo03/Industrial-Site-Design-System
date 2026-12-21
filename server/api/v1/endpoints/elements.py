@@ -34,9 +34,8 @@ async def add_element_to_project(
     ))
     member = result.scalar_one_or_none()
 
-    # ⭐ RBAC: добавлять элементы могут owner / admin / engineer
     if project.owner_id == current_user.id:
-        pass  # владелец — полный доступ
+        pass
     elif member is None:
         raise HTTPException(status_code=403, detail="Access denied")
     elif member.role == "viewer":
@@ -49,7 +48,6 @@ async def add_element_to_project(
     if not element_type:
         raise HTTPException(status_code=404, detail="Тип оборудования не найден")
 
-    # Снимок габаритов: явные значения из запроса либо значения типа оборудования
     new_element = Element(
         element_type_id=element.element_type_id,
         x=element.x,
@@ -263,7 +261,6 @@ async def rename_element(
     return element
 
 async def _get_element_with_access(db: AsyncSession, element_id: int, current_user: User) -> Element:
-    """Элемент + проверка доступа (владелец или участник). В шаге 5 будет заменено на RBAC-зависимость."""
     result = await db.execute(select(Element).where(Element.id == element_id))
     element = result.scalar_one_or_none()
     if not element:

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from .palette import ColorPalette, DARK_PALETTE, LIGHT_PALETTE
 
 

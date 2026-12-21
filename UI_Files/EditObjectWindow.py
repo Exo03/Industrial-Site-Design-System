@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'EditObjectWindow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -183,7 +175,6 @@ class Ui_Object_edit(object):
         self.buttonBox.rejected.connect(Object_edit.reject)
 
         QMetaObject.connectSlotsByName(Object_edit)
-    # setupUi
 
     def retranslateUi(self, Object_edit):
         Object_edit.setWindowTitle(QCoreApplication.translate("Object_edit", u"Dialog", None))
@@ -193,5 +184,4 @@ class Ui_Object_edit(object):
         self.zoneLabel.setText(QCoreApplication.translate("Object_edit", u"\u0420\u0430\u0437\u043c\u0435\u0440 \u0437\u043e\u043d\u044b \u043e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u044f:", None))
         self.ColorLabel.setText(QCoreApplication.translate("Object_edit", u"\u0426\u0432\u0435\u0442:", None))
         self.colorChooseButton.setText(QCoreApplication.translate("Object_edit", u"\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0446\u0432\u0435\u0442", None))
-    # retranslateUi
 
