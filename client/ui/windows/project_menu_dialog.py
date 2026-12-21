@@ -81,7 +81,9 @@ class ProjectMenuDialog(ThemedDialog):
 
         # Создаем кнопки для каждого проекта
         for project in projects:
-            btn = QPushButton(f"{project['name']}\n{project.get('description', '')[:50]}...")
+            role = project.get('my_role', 'viewer')
+            role_badge = {'admin': '👑 Админ', 'engineer': '🔧 Инженер', 'viewer': '👁 Наблюдатель'}.get(role, role)
+            btn = QPushButton(f"{project['name']}\n{project.get('description', '')[:50]}...\n[{role_badge}]")
             btn.setProperty("project_id", project["id"])
             btn.setProperty("project_data", project)
             btn.setCheckable(True)

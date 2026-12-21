@@ -110,6 +110,75 @@ async def get_project(project_id: int, token: str) -> dict:
     except (httpx.ConnectTimeout, httpx.RequestError):
         raise ValueError("Сервер недоступен. Проверьте подключение")
 
+async def list_members(project_id: int, token: str) -> list:
+    try:
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
+            response = await client.get(
+                f"/api/v1/project/{project_id}/members",
+                headers={"Authorization": f"Bearer {token}"}
+            )
+            response.raise_for_status()
+            return response.json()
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code == 403:
+            raise ValueError("Доступ запрещен")
+        raise ValueError(f"Не удалось загрузить участников: {e.response.status_code}")
+
+
+async def add_member(project_id: int, username: str, role: str, token: str) -> dict:
+    try:
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
+            response = await client.post(
+                f"/api/v1/project/{project_id}/members",
+                json={"username": username, "role": role},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+            response.raise_for_status()
+            return response.json()
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code == 403:
+            raise ValueError("Только администратор может добавлять участников")
+        if e.response.status_code == 404:
+            raise ValueError("Пользователь не найден")
+        if e.response.status_code == 400:
+            raise ValueError(e.response.json().get("detail", "Ошибка"))
+        raise ValueError(f"Не удалось добавить участника: {e.response.status_code}")
+
+
+async def update_member_role(project_id: int, user_id: int, role: str, token: str) -> dict:
+    try:
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
+            response = await client.put(
+                f"/api/v1/project/{project_id}/members/{user_id}",
+                json={"role": role},
+                headers={"Authorization": f"Bearer {token}"}
+            )
+            response.raise_for_status()
+            return response.json()
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code == 403:
+            raise ValueError("Только администратор может менять роли")
+        if e.response.status_code == 400:
+            raise ValueError(e.response.json().get("detail", "Ошибка"))
+        raise ValueError(f"Не удалось изменить роль: {e.response.status_code}")
+
+
+async def remove_member(project_id: int, user_id: int, token: str) -> bool:
+    try:
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
+            response = await client.delete(
+                f"/api/v1/project/{project_id}/members/{user_id}",
+                headers={"Authorization": f"Bearer {token}"}
+            )
+            response.raise_for_status()
+            return True
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code == 403:
+            raise ValueError("Только администратор может удалять участников")
+        if e.response.status_code == 400:
+            raise ValueError(e.response.json().get("detail", "Ошибка"))
+        raise ValueError(f"Не удалось удалить участника: {e.response.status_code}")
+
 async def resize_project(project_id: int, width: int, length: int, token: str) -> dict:
     try:
         async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:

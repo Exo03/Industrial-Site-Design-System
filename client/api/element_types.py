@@ -38,13 +38,14 @@ async def get_element_types() -> list:
         raise ValueError("Сервер недоступен. Проверьте подключение")
 
 async def upload_element_type(title, length, width, zone_length, zone_width,
-                              description, token):
+                              description, token, height=0.0):
     try:
         async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
             data = {
                 'title': title,
                 'length': float(length),
                 'width': float(width),
+                'height': float(height),
                 'zone_length': float(zone_length),
                 'zone_width': float(zone_width),
                 'description': description
