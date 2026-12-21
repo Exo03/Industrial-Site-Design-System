@@ -13,7 +13,7 @@ class Element(Base):
     length = Column(Numeric(6, 2), nullable=False)
     width = Column(Numeric(6, 2), nullable=False)
     height = Column(Numeric(6, 2), nullable=False, default=0)
-    vertices = Column(JSON, nullable=True)  # [[x, y], ...] в метрах; NULL = прямоугольник
+    vertices = Column(JSON, nullable=True)
     title = Column(String)
     color = Column(String)
 

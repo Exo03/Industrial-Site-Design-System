@@ -19,7 +19,7 @@ class ProjectResponse(BaseModel):
     width: float
     length: float
     owner_id: int
-    my_role: Optional[Role] = None  # заполняется эндпоинтом; None у list-ответов
+    my_role: Optional[Role] = None
 
     class Config:
         from_attributes = True

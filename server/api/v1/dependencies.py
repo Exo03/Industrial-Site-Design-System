@@ -43,7 +43,6 @@ async def get_project_role(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> str:
-    """Возвращает роль пользователя в проекте: 'owner' для владельца или значение role из project_members."""
     result = await db.execute(select(Project).where(Project.id == project_id))
     project = result.scalar_one_or_none()
     if not project:
@@ -63,10 +62,6 @@ async def get_project_role(
 
 
 def require_project_role(*allowed: str):
-    """Фабрика зависимостей для проверки роли.
-    allowed: 'owner', 'admin', 'engineer', 'viewer'.
-    'owner' означает «только владелец проекта».
-    """
     allowed_set = set(allowed)
 
     async def dependency(

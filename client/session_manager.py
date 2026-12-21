@@ -58,5 +58,4 @@ class SessionManager(QObject):
     def set_project_role(self, role):
         self._current_project_role = role
 
-# Глобальный экземпляр
 session = SessionManager()

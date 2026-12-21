@@ -1,4 +1,3 @@
-# Шаг 5: проверка матрицы прав RBAC.
 from tests.conftest import register_and_login
 
 
@@ -141,7 +140,6 @@ async def test_change_member_role_and_remove(client):
     p = await _make_project(client, o["headers"])
     await _add_member(client, o["headers"], p["id"], "eng19", "viewer")
 
-    # viewer не может менять элементы
     t = await _make_type(client, o["headers"])
     r = await client.post("/api/v1/add_element", headers=e["headers"], json={
         "project_id": p["id"], "element_type_id": t["id"],
@@ -149,7 +147,6 @@ async def test_change_member_role_and_remove(client):
     })
     assert r.status_code == 403
 
-    # повышаем до engineer
     r = await client.put(
         f"/api/v1/project/{p['id']}/members/{e['user_id']}",
         headers=o["headers"], json={"role": "engineer"},
@@ -161,7 +158,6 @@ async def test_change_member_role_and_remove(client):
     })
     assert r.status_code == 200
 
-    # удаляем участника
     r = await client.delete(
         f"/api/v1/project/{p['id']}/members/{e['user_id']}", headers=o["headers"],
     )

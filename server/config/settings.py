@@ -1,17 +1,14 @@
 
-# server/config/settings.py
 from pydantic_settings import BaseSettings
 from typing import Optional
 
 class Settings(BaseSettings):
-    # Базовые настройки
     APP_NAME: str = "Industrial-Site-Design-System"
     DEBUG: bool = False
     SECRET_KEY: str = "supersecret"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 300
 
-    # БД
     POSTGRES_USER: str = "postgres"
     POSTGRES_PASSWORD: str = '2aprl2009'
     POSTGRES_HOST: str = "localhost"

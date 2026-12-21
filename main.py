@@ -1,4 +1,16 @@
 import sys
+import traceback
+
+def exception_hook(exctype, value, tb):
+    print("\n" + "="*80, file=sys.stderr)
+    print("КРИТИЧЕСКАЯ ОШИБКА:", file=sys.stderr)
+    print("="*80, file=sys.stderr)
+    traceback.print_exception(exctype, value, tb)
+    print("="*80, file=sys.stderr)
+    sys.__excepthook__(exctype, value, tb)
+
+sys.excepthook = exception_hook
+
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon, QFont
 from PySide6.QtCore import Qt
@@ -29,21 +41,16 @@ def main():
 
     theme_manager.initialize(app, 'dark')
 
-    # Цикл авторизации: показываем AuthDialog пока не будет успешного входа или закрытия
     while not session.is_authenticated:
         auth_dialog = AuthDialog()
         result = auth_dialog.exec()
 
-        # Цикл авторизации: показываем AuthDialog пока не будет успешного входа или закрытия
         while not session.is_authenticated:
             auth_dialog = AuthDialog()
             auth_dialog.exec()
-            # После exec() проверяем, авторизовался ли пользователь
-            # Если нет — значит диалог был закрыт (X или "назад"), выходим
             if not session.is_authenticated:
                 sys.exit(0)
 
-    # Успешная авторизация — продолжаем
     menu_dialog = ProjectMenuDialog()
     result = menu_dialog.exec()
 

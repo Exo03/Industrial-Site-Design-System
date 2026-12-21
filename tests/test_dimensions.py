@@ -1,4 +1,3 @@
-# Тесты шага 1: габариты Д×Ш×В на сервере (in-memory SQLite через ASGITransport).
 from tests.conftest import register_and_login
 
 

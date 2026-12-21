@@ -11,7 +11,6 @@ class GridScene(QGraphicsScene):
     def drawBackground(self, painter, rect):
         super().drawBackground(painter, rect)
 
-        # Цвет сетки зависит от темы
         from PySide6.QtWidgets import QApplication
         is_dark = "121212" in QApplication.instance().styleSheet()
         grid_color = QColor(60, 60, 60) if is_dark else QColor(200, 200, 200)

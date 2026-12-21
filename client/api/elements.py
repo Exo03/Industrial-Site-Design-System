@@ -20,12 +20,12 @@ async def add_elements(project_id: int, element_type_id: int, x: float, y: float
                     "title": title,
                     "color": color
                 },
-                headers = {"Authorization": f"Bearer {token}"}#добавлено с помощью ии
+                headers = {"Authorization": f"Bearer {token}"}
             )
-            response.raise_for_status()#добавлено с помощью ии
+            response.raise_for_status()
             return response.json()
 
-    except httpx.HTTPStatusError as e:#добавлено с помощью ии
+    except httpx.HTTPStatusError as e:
         if e.response.status_code == 401:
             raise ValueError("Сессия истекла. Войдите снова.")
         elif e.response.status_code == 400:
@@ -35,7 +35,7 @@ async def add_elements(project_id: int, element_type_id: int, x: float, y: float
     except (httpx.ConnectTimeout, httpx.RequestError):
         raise ValueError("Сервер недоступен. Проверьте подключение")
 
-async def get_project_elements(project_id: int, token:str) -> list:#использовано ии
+async def get_project_elements(project_id: int, token:str) -> list:
     try:
         async with httpx.AsyncClient(base_url = API_BASE_URL,  timeout = 15.0) as client:
             response = await client.get(
@@ -59,7 +59,7 @@ async def delete_element(element_id: int, token: str) -> bool:
         async with httpx.AsyncClient(base_url=API_BASE_URL,  timeout = 15.0) as client:
             response = await client.delete(
                 f"/api/v1/delete_element/{element_id}",
-                headers={"Authorization": f"Bearer {token}"}#добавлено с помощью ии
+                headers={"Authorization": f"Bearer {token}"}
             )
             response.raise_for_status()
             return True

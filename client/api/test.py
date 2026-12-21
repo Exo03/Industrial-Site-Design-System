@@ -1,5 +1,3 @@
-# client/api/test_full.py
-#сделано с помощью нейросети
 import asyncio
 import uuid
 from client.api.auth import register, login
@@ -15,7 +13,6 @@ from client.api.users import get_current_user
 from client.api.element_types import get_element_types, get_element_type
 
 async def test_full_workflow():
-    # === 1. РЕГИСТРАЦИЯ И ВХОД ===
     unique = str(uuid.uuid4())[:6]
     email = f"test_{unique}@example.com"
     username = f"testuser_{unique}"
@@ -39,7 +36,6 @@ async def test_full_workflow():
         print(f"❌ Ошибка логина: {e}")
         return
 
-    # === 2. ПРОФИЛЬ ===
     print("\n🔹 3. Получение профиля")
     try:
         profile = await get_current_user(token)
@@ -47,7 +43,6 @@ async def test_full_workflow():
     except Exception as e:
         print(f"⚠️ Не удалось загрузить профиль: {e}")
 
-    # === 3. КАТАЛОГ ТИПОВ ===
     print("\n🔹 4. Загрузка каталога типов оборудования")
     try:
         types = await get_element_types()
@@ -61,7 +56,6 @@ async def test_full_workflow():
         print(f"❌ Ошибка загрузки каталога: {e}")
         return
 
-    # === 4. ПРОЕКТЫ ===
     project_id = None
     try:
         print("\n🔹 5. Создание проекта")
@@ -103,7 +97,6 @@ async def test_full_workflow():
                 pass
         return
 
-    # === 5. ЭЛЕМЕНТЫ ===
     element_id = None
     try:
         print("\n🔹 9. Добавление элемента")
@@ -129,7 +122,6 @@ async def test_full_workflow():
         elem_detail = await get_elements(element_id, token)
         print(f"✅ Элемент: {elem_detail['title']} @ ({elem_detail['x']}, {elem_detail['y']})")
 
-        # 🔸 НОВОЕ: получение типа оборудования через элемент
         print("\n🔹 12. Получение типа оборудования через элемент")
         type_info = await get_element_type(element_id, token)
         print(f"✅ Тип: {type_info['title']}")
@@ -166,7 +158,6 @@ async def test_full_workflow():
                 pass
         return
 
-    # === 6. ОЧИСТКА ===
     try:
         print("\n🔹 17. Удаление элемента")
         await delete_element(element_id, token)

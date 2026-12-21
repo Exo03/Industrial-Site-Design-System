@@ -1,4 +1,3 @@
-# server/api/middleware.py
 import time
 import logging
 from fastapi import Request, Response
@@ -7,11 +6,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.concurrency import iterate_in_threadpool
 from typing import Union
 
-# Настройка логгера
 logger = logging.getLogger("request-logger")
 logger.setLevel(logging.INFO)
 
-# Обработчик для вывода в консоль (можно заменить на файл)
 if not logger.handlers:
     handler = logging.StreamHandler()
     formatter = logging.Formatter(
@@ -22,7 +19,6 @@ if not logger.handlers:
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
-    """Middleware для логирования всех входящих HTTP-запросов и исходящих ответов."""
 
     async def dispatch(self, request: Request, call_next) -> Response:
         start_time = time.time()

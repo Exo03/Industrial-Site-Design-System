@@ -6,13 +6,12 @@ from sqlalchemy.pool import StaticPool
 
 from server.config.database import get_db
 from server.db.base import Base
-import server.db.models  # noqa: F401 — регистрирует все таблицы в Base.metadata
+import server.db.models
 from server.main import app
 
 
 @pytest_asyncio.fixture
 async def client():
-    """Свежая in-memory БД и тестовый HTTP-клиент для каждого теста."""
     engine = create_async_engine(
         "sqlite+aiosqlite://",
         poolclass=StaticPool,
@@ -35,7 +34,6 @@ async def client():
 
 
 async def register_and_login(client: AsyncClient, username: str) -> dict:
-    """Регистрирует пользователя, логинится и возвращает JWT-заголовки и его id."""
     r = await client.post("/api/v1/register", json={
         "email": f"{username}@example.com",
         "username": username,

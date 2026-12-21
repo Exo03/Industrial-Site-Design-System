@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'AuthorizeWindow.ui'
-##
-## Created by: Qt User Interface Compiler version 6.10.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
 
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
@@ -100,7 +92,6 @@ class Ui_AuthorizeWindow(object):
         self.retranslateUi(AuthorizeWindow)
 
         QMetaObject.connectSlotsByName(AuthorizeWindow)
-    # setupUi
 
     def retranslateUi(self, AuthorizeWindow):
         AuthorizeWindow.setWindowTitle(QCoreApplication.translate("AuthorizeWindow", u"Authorize", None))
@@ -110,5 +101,4 @@ class Ui_AuthorizeWindow(object):
         self.forgotPasswordLink.setText(QCoreApplication.translate("AuthorizeWindow", u"\u0417\u0430\u0431\u044b\u043b\u0438 \u043f\u0430\u0440\u043e\u043b\u044c?", None))
         self.pushButton.setText(QCoreApplication.translate("AuthorizeWindow", u"\u0412\u043e\u0439\u0442\u0438", None))
         self.registerLink.setText(QCoreApplication.translate("AuthorizeWindow", u"<html><head/><body><p align=\"center\"><a href=\"#\">\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f</a></p></body></html>", None))
-    # retranslateUi
 
