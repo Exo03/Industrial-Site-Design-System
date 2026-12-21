@@ -8,6 +8,7 @@ from .vertex_grip import VertexGrip
 PIXELS_PER_METER = 20
 
 class SnappableObject(QGraphicsObject):
+    show_dimension_labels = True  # Глобальный переключатель подписей габаритов
     def __init__(self, text="Объект", width_m=6.0, height_m=4.0, polygon_m=None, color="#96C8FF",
                  grid_size_m=0.5, pixels_per_meter=PIXELS_PER_METER, parent=None,
                  zone_margin_m=0.0):
@@ -22,6 +23,7 @@ class SnappableObject(QGraphicsObject):
         self._text = text
         self._color = QColor(color)
         self._zone_margin_m = zone_margin_m
+        self._height3d_m = 0.0
 
         self._is_zone_outside_area = False
         self._is_zone_overlapping = False
@@ -54,6 +56,7 @@ class SnappableObject(QGraphicsObject):
         """Возвращает точный контур самого объекта"""
         path = QPainterPath()
         path.addPolygon(self._polygon_px)
+        path.closeSubpath()  # ⭐ без шва на стыке последней и первой вершины
         return path
 
     def zonePath(self):
@@ -136,7 +139,11 @@ class SnappableObject(QGraphicsObject):
 
         # Рисуем текст по центру габаритов полигона
         bounds = self._polygon_px.boundingRect()
-        self._draw_wrapped_text(painter, bounds.width(), bounds.height())
+        # ⭐ Подписи габаритов: скрываем мелкие подписи при сильном отдалении камеры
+        from PySide6.QtWidgets import QStyleOptionGraphicsItem
+        _lod = option.levelOfDetailFromTransform(painter.worldTransform()) if isinstance(option, QStyleOptionGraphicsItem) else 1.0
+        _dim_text = self._dimension_label_text() if _lod >= 0.35 else ""
+        self._draw_wrapped_text(painter, bounds.width(), bounds.height(), _dim_text)
 
         # Выделение объекта
         if self.isSelected():
@@ -159,7 +166,7 @@ class SnappableObject(QGraphicsObject):
             painter.setBrush(Qt.NoBrush)
             painter.drawPath(body_path)
 
-    def _draw_wrapped_text(self, painter, w_px, h_px):
+    def _draw_wrapped_text(self, painter, w_px, h_px, dim_text=""):
         margin = max(4, int(min(w_px, h_px) * 0.05))
         available_width = w_px - 2 * margin
         available_height = h_px - 2 * margin
@@ -181,6 +188,8 @@ class SnappableObject(QGraphicsObject):
             line_height = metrics.height()
 
             lines = self._wrap_text(self._text, metrics, available_width)
+            if dim_text:
+                lines = lines + [dim_text]
             total_height = len(lines) * line_height
 
             if total_height <= available_height:
@@ -193,6 +202,8 @@ class SnappableObject(QGraphicsObject):
             font.setBold(True)
             metrics = QFontMetrics(font)
             best_lines = self._wrap_text(self._text, metrics, available_width)
+            if dim_text:
+                best_lines = best_lines + [dim_text]
 
         painter.setFont(font)
         text_color = self._get_contrast_color(self._color)
@@ -210,6 +221,25 @@ class SnappableObject(QGraphicsObject):
             y = start_y + i * line_height
             painter.drawText(int(x), int(y), line)
 
+    def _dimension_label_text(self):
+        """Формирует подпись габаритов Д × Ш × В в метрах (пусто, если подписи выключены)."""
+        if not SnappableObject.show_dimension_labels:
+            return ""
+        try:
+            w = float(getattr(self, "_width_m", 0) or 0)
+            h = float(getattr(self, "_height_m", 0) or 0)
+            d = float(getattr(self, "_height3d_m", 0) or 0)
+        except (TypeError, ValueError):
+            return ""
+        if w <= 0 and h <= 0:
+            return ""
+        def fmt(v):
+            s = f"{v:.2f}".rstrip("0").rstrip(".")
+            return s if s else "0"
+        parts = [fmt(w), fmt(h)]
+        if d > 0:
+            parts.append(fmt(d))
+        return " × ".join(parts) + " м"
     def _wrap_text(self, text, metrics, max_width):
         words = text.split()
         lines = []

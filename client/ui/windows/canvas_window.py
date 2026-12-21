@@ -4,7 +4,7 @@ from functools import partial
 
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QLabel, QMessageBox, QFileDialog,
-    QStyleOptionGraphicsItem, QStyle, QApplication, QGraphicsView, QDialog
+    QStyleOptionGraphicsItem, QStyle, QApplication, QGraphicsView, QDialog, QGraphicsItem
 )
 from PySide6.QtCore import Qt, QStandardPaths, QSize, QTimer
 from PySide6.QtGui import QPainter, QImage, QTransform
@@ -25,6 +25,7 @@ from .edit_object_window import EditObjectWindow
 from .set_area_window import SetAreaWindow
 from .profile_dialog import ProfileDialog
 from .auth_dialog import AuthDialog
+from .members_dialog import MembersDialog
 from ...core.theme_manager import theme_manager
 from ...api.elements import rename_element
 from ..widgets.graphics.zoomable_view import ZoomableGraphicsView
@@ -47,6 +48,7 @@ class CanvasWindow(QMainWindow):
 
         self._current_project = project_data
         self._elements_map = {}
+        self._is_read_only = False
         self._pending_sync = {}
 
         self.ui.toolBar.setIconSize(QSize(24, 24))
@@ -74,6 +76,15 @@ class CanvasWindow(QMainWindow):
         self.ui.actionDeleteObject.triggered.connect(self.delete_object)
         self.ui.actionSetArea.triggered.connect(self.set_area)
         self.ui.actionAddObjectsList.triggered.connect(self.add_objects_list)
+        
+        # ⭐ Кнопка «Участники» на тулбаре (только для администратора)
+        from PySide6.QtGui import QAction
+        self.actionMembers = QAction(self)
+        self.actionMembers.setText("Участники")
+        self.actionMembers.setToolTip("Управление участниками проекта")
+        self.actionMembers.triggered.connect(self._open_members_dialog)
+        self.ui.toolBar.addAction(self.actionMembers)
+        self.actionMembers.setVisible(False)  # показываем после проверки роли
         self.ui.action_8.triggered.connect(self.open_auth_dialog)
         self.ui.actionSavePNG.triggered.connect(self.save_project_png)
         self.ui.actionSaveJSON.triggered.connect(self.save_project_json)
@@ -89,8 +100,102 @@ class CanvasWindow(QMainWindow):
 
         self.update_icons_for_theme(theme_manager.current_theme)
 
+        self._setup_dimension_toggle()
         if project_data:
             self._load_project(project_data)
+
+    def _setup_dimension_toggle(self):
+        """Программно добавляет пункт 'Показывать габариты' в меню Вид."""
+        from PySide6.QtWidgets import QMenu
+        from PySide6.QtGui import QAction
+        self.actionShowDimensions = QAction("Показывать габариты", self)
+        self.actionShowDimensions.setCheckable(True)
+        self.actionShowDimensions.setChecked(True)
+        self.actionShowDimensions.triggered.connect(self._on_toggle_dimensions)
+        target_menu = None
+        for m in self.menuBar().findChildren(QMenu):
+            if "Вид" in m.title():
+                target_menu = m
+                break
+        if target_menu is not None:
+            target_menu.addAction(self.actionShowDimensions)
+        else:
+            self.menuBar().addAction(self.actionShowDimensions)
+        SnappableObject.show_dimension_labels = True
+    
+    def _on_toggle_dimensions(self, checked):
+        SnappableObject.show_dimension_labels = bool(checked)
+        self.scene.update()
+    def _apply_role_restrictions(self):
+        """Блокирует UI в зависимости от роли пользователя в проекте."""
+        if not self._current_project:
+            return
+    
+        role = self._current_project.get('my_role', 'viewer')
+        from client.session_manager import session
+        session.set_project_role(role)
+        self._update_members_button_visibility()
+    
+        if role == 'viewer':
+            self._is_read_only = True
+            # Блокируем тулбар
+            for action in [self.ui.actionAddObject, self.ui.actionEditObject,
+                           self.ui.actionDeleteObject, self.ui.actionSetArea,
+                           self.ui.actionAddObjectsList]:
+                action.setEnabled(False)
+                action.setToolTip("Недоступно для наблюдателя")
+            # Блокируем перетаскивание объектов
+            for item in self.scene.items():
+                if isinstance(item, SnappableObject):
+                    item.setSelected(False)
+                    item.setFlag(QGraphicsItem.ItemIsSelectable, False)
+                    item.setFlag(QGraphicsItem.ItemIsMovable, False)
+            self.statusBar().showMessage("Режим просмотра (Наблюдатель)", 5000)
+        else:
+            self._is_read_only = False
+            for action in [self.ui.actionAddObject, self.ui.actionEditObject,
+                           self.ui.actionDeleteObject, self.ui.actionSetArea,
+                           self.ui.actionAddObjectsList]:
+                action.setEnabled(True)
+            for item in self.scene.items():
+                if isinstance(item, SnappableObject):
+                    item.setFlag(QGraphicsItem.ItemIsSelectable, True)
+                    item.setFlag(QGraphicsItem.ItemIsMovable, True)
+                    
+                    # ⭐ Показываем кнопку 'Участники' только владельцу/администратору
+                    if hasattr(self, 'actionMembers'):
+                        self.actionMembers.setVisible(True)
+    
+    def _on_members_dialog(self):
+        """Открывает диалог управления участниками (только для admin)."""
+        if not self._current_project:
+            QMessageBox.warning(self, "Ошибка", "Нет активного проекта")
+            return
+        dialog = MembersDialog(self, self._current_project)
+        dialog.exec()
+    
+    def _open_members_dialog(self):
+        """Открывает диалог управления участниками проекта (только для администратора)."""
+        if not self._current_project:
+            QMessageBox.warning(self, "Ошибка", "Нет активного проекта")
+            return
+        # Проверка роли: только администратор может управлять участниками
+        role = self._current_project.get('my_role', 'viewer')
+        if role not in ('admin', 'owner'):
+            QMessageBox.information(self, "Доступ запрещен",
+                                    "Только администратор может управлять участниками")
+            return
+        dialog = MembersDialog(self, self._current_project)
+        dialog.exec()
+    
+    def _update_members_button_visibility(self):
+        """Показывает кнопку 'Участники' только владельцу/администратору проекта."""
+        if not hasattr(self, 'actionMembers'):
+            return
+        role = None
+        if getattr(self, '_current_project', None):
+            role = self._current_project.get('my_role')
+        self.actionMembers.setVisible(role in ('admin', 'owner'))
 
     def delete_template_from_list(self):
         """Удаляет выбранный шаблон (тип объекта) из выпадающего списка"""
@@ -181,7 +286,7 @@ class CanvasWindow(QMainWindow):
 
     def _on_types_loaded(self, types: list):
         self._element_types = types
-        self.ui.comboBox.clear()
+        # ⭐ Не очищаем combobox: сохраняем шаблоны, восстановленные из элементов проекта
 
         for etype in types:
             width = float(etype.get('width', 6.0))
@@ -196,12 +301,32 @@ class CanvasWindow(QMainWindow):
                 'width': width,
                 'length': length,
                 'color': etype.get('color', '#96C8FF'),
+                'height': float(etype.get('height', 0.0)),
                 'element_type_id': etype.get('id'),
                 'zone_margin': margin  # Восстанавливаем отступ
             }
 
             self._add_template_to_combobox(template_data)
+        self._refresh_zones_from_types()
 
+    def _refresh_zones_from_types(self):
+        """Пересчитывает зоны обслуживания объектов после загрузки каталога типов."""
+        if not self._element_types:
+            return
+        for obj in list(self._elements_map.values()):
+            type_id = getattr(obj, '_element_type_id', None)
+            if not type_id:
+                continue
+            for etype in self._element_types:
+                if etype.get('id') == type_id:
+                    w = float(etype.get('width', 6.0))
+                    z_w = float(etype.get('zone_width', w))
+                    margin = (z_w - w) / 2 if z_w > w else 0.0
+                    if abs(getattr(obj, '_zone_margin_m', 0.0) - margin) > 1e-6:
+                        obj.update_zone_margin(margin)
+                    break
+        self.scene.update()
+    
     def _load_project(self, project_data: dict):
         self._current_project = project_data
         self.setWindowTitle(f"Industrial Designer - {project_data['name']}")
@@ -221,6 +346,7 @@ class CanvasWindow(QMainWindow):
             self.set_workspace_area(50, 50)
             print("DEBUG: Создана дефолтная площадка 50x50")
 
+        self._apply_role_restrictions()
         self._load_elements()
 
     def _load_elements(self):
@@ -261,6 +387,7 @@ class CanvasWindow(QMainWindow):
                 'length': float(elem_data.get('length', 4.0)),
                 'color': elem_data.get('color', '#96C8FF'),
                 'zone_margin': margin,
+                'height': float(elem_data.get('height', 0.0)),
                 'element_type_id': type_id
             }
             self._add_template_to_combobox(template_data)
@@ -272,11 +399,13 @@ class CanvasWindow(QMainWindow):
                 color=elem_data.get('color', '#96C8FF'),
                 grid_size_m=0.5,
                 pixels_per_meter=PIXELS_PER_METER,
+                polygon_m=elem_data.get('vertices'),
                 zone_margin_m=margin
             )
 
             obj._element_id = elem_data['id']
             obj._element_type_id = elem_data.get('element_type_id')
+            obj._height3d_m = float(elem_data.get('height', 0.0))
             obj._is_modified = False
 
             obj.geometryChanged.connect(lambda o=obj: self._on_object_moved_ui(o))
@@ -298,6 +427,8 @@ class CanvasWindow(QMainWindow):
 
         self.check_object_collisions()
         self.update_status_bar()
+        # ⭐ повторно применяем роли/флаги после загрузки объектов
+        self._apply_role_restrictions()
         self.statusBar().showMessage(f"Загружено элементов: {len(elements)}", 3000)
 
     def _perform_post_load_checks(self):
@@ -336,6 +467,9 @@ class CanvasWindow(QMainWindow):
         )
         self.ui.actionAddObjectsList.setIcon(
             QIcon(get_resource_path(f"Icons/library_add_24dp_{suffix}.svg"))
+        )
+        self.actionMembers.setIcon(
+            QIcon(get_resource_path(f"Icons/account_circle_48dp_{suffix}.svg"))
         )
         self.ui.deleteTemplateButton.setIcon(
             QIcon(get_resource_path(f"Icons/delete_24dp_{suffix}.svg"))
@@ -426,10 +560,10 @@ class CanvasWindow(QMainWindow):
             area_data = None
             if area:
                 area_data = {
-                    "width": int(area._width_m),
-                    "length": int(area._height_m),
-                    "x": int(area.pos().x() / PIXELS_PER_METER),
-                    "y": int(area.pos().y() / PIXELS_PER_METER)
+                    "width": float(area._width_m),
+                    "length": float(area._height_m),
+                    "x": round(area.pos().x() / PIXELS_PER_METER, 2),
+                    "y": round(area.pos().y() / PIXELS_PER_METER, 2)
                 }
 
             # Данные об элементах - только поля из БД
@@ -446,10 +580,12 @@ class CanvasWindow(QMainWindow):
                     "id": element_id,  # Серверный ID или локальный
                     "element_type_id": getattr(obj, '_element_type_id', None),
                     "title": obj._text[:64] if obj._text else "Объект",  # Ограничение varchar(64)
-                    "x": int(obj.pos().x() / PIXELS_PER_METER),
-                    "y": int(obj.pos().y() / PIXELS_PER_METER),
-                    "width": int(obj._width_m),
-                    "length": int(obj._height_m),
+                    "x": round(obj.pos().x() / PIXELS_PER_METER, 2),
+                    "y": round(obj.pos().y() / PIXELS_PER_METER, 2),
+                    "width": float(obj._width_m),
+                    "length": float(obj._height_m),
+                    "height": float(getattr(obj, '_height3d_m', 0.0)),
+                    "zone_margin": float(obj._zone_margin_m),
                     "color": color_str
                 }
                 elements_data.append(element_data)
@@ -460,7 +596,7 @@ class CanvasWindow(QMainWindow):
             )
 
             project_data = {
-                "version": "2.0-db",
+                "version": "2.1-dims",
                 "created_at": datetime.now().isoformat(),
                 "project": {
                     "id": self._current_project.get('id') if self._current_project else None,
@@ -535,8 +671,8 @@ class CanvasWindow(QMainWindow):
             # Загружаем площадку
             area_data = project_info.get('area')
             if area_data:
-                width = int(area_data.get('width', 50))
-                length = int(area_data.get('length', 50))
+                width = float(area_data.get('width', 50))
+                length = float(area_data.get('length', 50))
                 self._current_project['width'] = width
                 self._current_project['length'] = length
 
@@ -545,8 +681,8 @@ class CanvasWindow(QMainWindow):
 
                 if 'x' in area_data and 'y' in area_data:
                     area.setPos(
-                        int(area_data['x']) * PIXELS_PER_METER,
-                        int(area_data['y']) * PIXELS_PER_METER
+                        float(area_data['x']) * PIXELS_PER_METER,
+                        float(area_data['y']) * PIXELS_PER_METER
                     )
                 else:
                     # ⭐ Размещаем в центре сцены (5000, 5000)
@@ -570,10 +706,12 @@ class CanvasWindow(QMainWindow):
             elements = data.get('elements', [])
             for elem_data in elements:
                 # Валидация обязательных полей
-                x = int(elem_data.get('x', 0))
-                y = int(elem_data.get('y', 0))
-                width = int(elem_data.get('width', 6))
-                length = int(elem_data.get('length', 4))
+                x = float(elem_data.get('x', 0))
+                y = float(elem_data.get('y', 0))
+                width = float(elem_data.get('width', 6))
+                length = float(elem_data.get('length', 4))
+                height3d = float(elem_data.get('height', 0.0))
+                zone_margin = float(elem_data.get('zone_margin', 0.0))
 
                 # Обрезаем title до 64 символов
                 title = elem_data.get('title', 'Объект')[:64]
@@ -597,6 +735,8 @@ class CanvasWindow(QMainWindow):
                 obj._original_id = elem_data.get('id')
                 obj._element_id = None  # Новый объект
                 obj._element_type_id = elem_data.get('element_type_id')
+                obj._height3d_m = height3d
+                obj._zone_margin_m = zone_margin
                 obj._is_modified = True  # Помечаем для синхронизации
 
                 obj.setPos(x * PIXELS_PER_METER, y * PIXELS_PER_METER)
@@ -881,8 +1021,8 @@ class CanvasWindow(QMainWindow):
         self.statusBar().showMessage("Создание объекта...", 3000)
 
         center_pos = self.get_viewport_center_scene_pos()
-        x_pos = int(center_pos.x() / PIXELS_PER_METER)
-        y_pos = int(center_pos.y() / PIXELS_PER_METER)
+        x_pos = round(center_pos.x() / PIXELS_PER_METER, 2)
+        y_pos = round(center_pos.y() / PIXELS_PER_METER, 2)
 
         # ⭐ Используем ID типа из данных объекта, а не жесткую единицу
         type_id = obj_data.get('element_type_id', 1)
@@ -894,6 +1034,7 @@ class CanvasWindow(QMainWindow):
             y=y_pos,
             width=float(obj_data['width']), # Используем float для точности
             length=float(obj_data['length']),
+            height=float(obj_data.get('height', 0.0)),
             title=obj_data['name'],
             color=obj_data['color'],
             token=session.token
@@ -937,6 +1078,7 @@ class CanvasWindow(QMainWindow):
 
         width = float(obj_data['width'])
         length = float(obj_data['length'])
+        height = float(obj_data.get('height', 0.0))
         # Достаем margin (по умолчанию 0)
         margin = float(obj_data.get('zone_margin', 0.0))
 
@@ -946,6 +1088,7 @@ class CanvasWindow(QMainWindow):
             'length': length,
             'width': width,
             # Общие габариты зоны = размер объекта + отступ с двух сторон
+            'height': height,
             'zone_length': length + 2 * margin,
             'zone_width': width + 2 * margin,
             'description': obj_data.get('description', f"Custom {obj_data['name']}")
@@ -956,6 +1099,7 @@ class CanvasWindow(QMainWindow):
             title=type_data['title'],
             length=type_data['length'],
             width=type_data['width'],
+            height=type_data['height'],
             zone_length=type_data['zone_length'],
             zone_width=type_data['zone_width'],
             description=type_data['description'],
@@ -998,6 +1142,7 @@ class CanvasWindow(QMainWindow):
             'length': obj_data['length'],
             'color': obj_data['color'],
             'zone_margin': margin, # ⭐ Сохраняем зону для будущих добавлений
+            'height': obj_data.get('height', 0.0),
             'element_type_id': element_type_id
         }
         self._add_template_to_combobox(template_data)
@@ -1009,7 +1154,8 @@ class CanvasWindow(QMainWindow):
             width=obj_data['width'],
             length=obj_data['length'],
             color=obj_data['color'],
-            zone_margin=margin
+            zone_margin=margin,
+            height=obj_data.get('height', 0.0)
         )
 
     def _on_type_create_error(self, error, obj_name):
@@ -1032,22 +1178,23 @@ class CanvasWindow(QMainWindow):
                 # Если шаблона нет, добавляем новый
         self.ui.comboBox.addItem(name, obj_data)
 
-    def _create_single_object(self, element_type_id, title, width, length, color, zone_margin=0.0):
+    def _create_single_object(self, element_type_id, title, width, length, color, zone_margin=0.0, height=0.0):
         center_pos = self.get_viewport_center_scene_pos()
         import random
         offset_x = random.randint(-5, 5)
         offset_y = random.randint(-5, 5)
 
-        x_pos = int(center_pos.x() / PIXELS_PER_METER) + offset_x
-        y_pos = int(center_pos.y() / PIXELS_PER_METER) + offset_y
+        x_pos = round(center_pos.x() / PIXELS_PER_METER, 2) + offset_x
+        y_pos = round(center_pos.y() / PIXELS_PER_METER, 2) + offset_y
 
         worker = AsyncWorker.run_async(add_elements(
             project_id=self._current_project['id'],
             element_type_id=element_type_id,
             x=x_pos,
             y=y_pos,
-            width=int(width),
-            length=int(length),
+            width=float(width),
+            length=float(length),
+            height=float(height),
             title=title,
             color=color,
             token=session.token
@@ -1077,6 +1224,7 @@ class CanvasWindow(QMainWindow):
 
         obj._element_id = element_data['id']
         obj._element_type_id = element_data.get('element_type_id')
+        obj._height3d_m = float(element_data.get('height', 0.0))
         obj._is_modified = False
 
         obj.geometryChanged.connect(lambda: self._on_object_moved_ui(obj))
@@ -1112,6 +1260,10 @@ class CanvasWindow(QMainWindow):
         self.update_status_bar()
 
     def edit_object(self):
+        if self._is_read_only:
+            QMessageBox.information(self, "Доступ запрещен",
+                                    "Наблюдатель не может редактировать объекты")
+            return
         selected = self.scene.selectedItems()
         if not selected:
             return
@@ -1127,7 +1279,8 @@ class CanvasWindow(QMainWindow):
             initial_length=first_item._width_m,
             initial_width=first_item._height_m,
             initial_color=first_item._color.name(),
-            initial_zone=getattr(first_item, '_zone_margin_m', 0.0)
+            initial_zone=getattr(first_item, '_zone_margin_m', 0.0),
+            initial_height=getattr(first_item, '_height3d_m', 0.0)
         )
 
         if dlg.exec() != EditObjectWindow.Accepted:
@@ -1228,6 +1381,7 @@ class CanvasWindow(QMainWindow):
             initial_width=height_m,
             initial_color="#BB86FC",
             initial_zone=0.0,
+            initial_height=0.0,
             is_creation=True  # ⭐ ГЛАВНЫЙ ФЛАГ: Разрешает задать зону!
         )
 
@@ -1263,6 +1417,7 @@ class CanvasWindow(QMainWindow):
         # 6. Регистрируем и размещаем на сцене
         obj._element_id = f"custom_temp_{len(self._elements_map)}"
         obj._element_type_id = None
+        obj._height3d_m = float(changes.get('height', 0.0))
         obj._is_modified = True
 
         x_px = min_x * PIXELS_PER_METER
@@ -1279,8 +1434,80 @@ class CanvasWindow(QMainWindow):
         self.update_status_bar()
         self.scene.update()
 
+        # ⭐ Сохраняем полигон на сервере (тип + элемент с vertices)
+        self._persist_custom_object(obj, name, color, zone_margin,
+                                    width_m, height_m, local_polygon_m, obj._element_id)
         self.statusBar().showMessage(f"Объект '{name}' успешно создан!", 3000)
 
+    def _persist_custom_object(self, obj, name, color, zone_margin,
+                               width_m, height_m, polygon_m, temp_id):
+        """Сохраняет нарисованный полигон: создаёт тип и элемент с vertices."""
+        if not hasattr(self, '_active_workers'):
+            self._active_workers = set()
+        height3d = float(getattr(obj, '_height3d_m', 0.0))
+    
+        def on_type(type_result):
+            type_id = type_result.get('id')
+            if not type_id:
+                return
+            obj._element_type_id = type_id
+            worker2 = AsyncWorker.run_async(add_elements(
+                project_id=self._current_project['id'],
+                element_type_id=type_id,
+                x=obj.pos().x() / PIXELS_PER_METER,
+                y=obj.pos().y() / PIXELS_PER_METER,
+                width=width_m,
+                length=height_m,
+                title=name,
+                color=color,
+                token=session.token,
+                height=height3d,
+                vertices=polygon_m,
+            ))
+            self._active_workers.add(worker2)
+            worker2.signals.success.connect(
+                lambda el: self._on_custom_persisted(obj, el, temp_id, type_id))
+            worker2.signals.error.connect(
+                lambda e: self.statusBar().showMessage(f"Ошибка сохранения полигона: {e}", 5000))
+            worker2.signals.finished.connect(partial(self._cleanup_worker, worker=worker2))
+    
+        worker = AsyncWorker.run_async(upload_element_type(
+            title=name[:64],
+            length=height_m,
+            width=width_m,
+            height=height3d,
+            zone_length=height_m + 2 * zone_margin,
+            zone_width=width_m + 2 * zone_margin,
+            description=f"Polygon {name}",
+            token=session.token,
+        ))
+        self._active_workers.add(worker)
+        worker.signals.success.connect(on_type)
+        worker.signals.error.connect(
+            lambda e: self.statusBar().showMessage(f"Ошибка сохранения типа полигона: {e}", 5000))
+        worker.signals.finished.connect(partial(self._cleanup_worker, worker=worker))
+    
+    def _on_custom_persisted(self, obj, element_data, temp_id, type_id):
+        real_id = element_data.get('id')
+        if not real_id:
+            return
+        if temp_id in self._elements_map:
+            del self._elements_map[temp_id]
+        obj._element_id = real_id
+        obj._element_type_id = type_id
+        obj._is_modified = False
+        self._elements_map[real_id] = obj
+        self._add_template_to_combobox({
+            'name': obj._text,
+            'width': obj._width_m,
+            'length': obj._height_m,
+            'height': float(getattr(obj, '_height3d_m', 0.0)),
+            'color': obj._color.name(),
+            'zone_margin': obj._zone_margin_m,
+            'element_type_id': type_id,
+        })
+        self.statusBar().showMessage(f"Полигон '{obj._text}' сохранён", 3000)
+    
     def _create_custom_area(self, points_scene_m: list):
         """Создает полигональную площадку WorkspaceArea"""
         min_x = min(pt[0] for pt in points_scene_m)
@@ -1385,7 +1612,7 @@ class CanvasWindow(QMainWindow):
                         self._active_workers = set()
                     self._active_workers.add(worker)
 
-                    worker.signals.error.connect(self._on_delete_error)
+                    # worker.signals.error.connect(self._on_delete_error)
 
                     from functools import partial
                     worker.signals.finished.connect(partial(self._cleanup_worker, worker=worker))
@@ -1464,8 +1691,8 @@ class CanvasWindow(QMainWindow):
             if not area:
                 return (False, False)
 
-            width_m = int(area._width_m)
-            height_m = int(area._height_m)
+            width_m = float(area._width_m)
+            height_m = float(area._height_m)
 
             # Используем resize_project вместо rename_project
             worker = AsyncWorker.run_async(
@@ -1512,8 +1739,8 @@ class CanvasWindow(QMainWindow):
             if not (hasattr(obj, '_element_id') and obj._element_id):
                 continue
 
-            x_m = int(obj.pos().x() / PIXELS_PER_METER)
-            y_m = int(obj.pos().y() / PIXELS_PER_METER)
+            x_m = round(obj.pos().x() / PIXELS_PER_METER, 2)
+            y_m = round(obj.pos().y() / PIXELS_PER_METER, 2)
 
             try:
                 import asyncio
@@ -1562,7 +1789,7 @@ class CanvasWindow(QMainWindow):
             lambda e: print(f"Ошибка сохранения цвета: {e}")
         )
 
-    def _save_size_to_server(self, element_id: int, width: int, length: int):
+    def _save_size_to_server(self, element_id: int, width: float, length: float):
         """Сохраняет размеры элемента на сервере"""
 
 
@@ -1581,8 +1808,8 @@ class CanvasWindow(QMainWindow):
         if not (hasattr(obj, '_element_id') and obj._element_id and session.token):
             return
 
-        x_m = int(obj.pos().x() / PIXELS_PER_METER)
-        y_m = int(obj.pos().y() / PIXELS_PER_METER)
+        x_m = round(obj.pos().x() / PIXELS_PER_METER, 2)
+        y_m = round(obj.pos().y() / PIXELS_PER_METER, 2)
 
         worker = AsyncWorker.run_async(move_element(obj._element_id, x_m, y_m, session.token))
 

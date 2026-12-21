@@ -20,6 +20,8 @@ class SessionManager(QObject):
         self._token = None
         self._username = "Test username"
         self._email = "Test email"
+        self._user_id = None
+        self._current_project_role = None
         self._initialized = True
 
     @property
@@ -39,10 +41,12 @@ class SessionManager(QObject):
         return self._token is not None
 
 
-    def login(self, token, username, email=None, user_id=None):
+    def login(self, token, username, email=None, user_id=None, project_role=None):
         self._token = token
         self._username = username
         self._email = email
+        self._user_id = user_id
+        self._current_project_role = project_role
         self.logged_in.emit(username)
 
     def logout(self):
@@ -50,6 +54,9 @@ class SessionManager(QObject):
         self._username = None
         self.logged_out.emit()
 
+
+    def set_project_role(self, role):
+        self._current_project_role = role
 
 # Глобальный экземпляр
 session = SessionManager()

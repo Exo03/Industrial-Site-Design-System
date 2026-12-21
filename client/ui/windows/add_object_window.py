@@ -10,7 +10,7 @@ from client.utils.paths import get_resource_path
 class ObjectRowWidget(QWidget):
     """Одна строка объекта с полными данными"""
 
-    def __init__(self, name="Объект", width=6.0, length=4.0, color="#96C8FF", zone_margin=0.0, parent=None):
+    def __init__(self, name="Объект", width=6.0, length=4.0, color="#96C8FF", zone_margin=0.0, height=0.0, parent=None):
         super().__init__(parent)
         self.ui = Ui_ObjectRow()
         self.ui.setupUi(self)
@@ -19,6 +19,7 @@ class ObjectRowWidget(QWidget):
         self._length = length
         self._color = color
         self._zone_margin = zone_margin # ⭐ Храним зону
+        self._height = height
 
         self.set_name(name)
         self.ui.deleteButton.clicked.connect(self.delete_row)
@@ -56,6 +57,7 @@ class ObjectRowWidget(QWidget):
             initial_width=self._width,
             initial_color=self._color,
             initial_zone=self._zone_margin, # ⭐ Передаем текущую зону
+            initial_height=self._height,
             is_creation=True # ⭐ Разрешаем редактировать зону!
         )
 
@@ -74,6 +76,8 @@ class ObjectRowWidget(QWidget):
                 self._zone_margin = changes["zone_margin"]
 
 
+            if "height" in changes:
+                self._height = changes["height"]
 class AddObjectDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -170,7 +174,8 @@ class AddObjectDialog(QDialog):
                         "width": widget._width,
                         "length": widget._length,
                         "color": widget._color,
-                        "zone_margin": widget._zone_margin # ⭐ ПЕРЕДАЕМ ЗОНУ!
+                        "zone_margin": widget._zone_margin, # ⭐ ПЕРЕДАЕМ ЗОНУ!
+                        "height": widget._height
                     }
                     objects.append(obj_data)
         return objects
